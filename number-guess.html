@@ -81,7 +81,9 @@
       margin-bottom: 10px;
     }
     .status strong { color: var(--text); }
-    form { display: block; }
+    .play-row { display: flex; gap: 10px; align-items: stretch; }
+    .play-row form { flex: 1; min-width: 0; }
+    .play-row button { flex: 0 0 auto; white-space: nowrap; }
     input {
       width: 100%;
       padding: 12px 14px;
@@ -155,39 +157,40 @@
     }
     .score.perfect { background: var(--ok-bg); color: var(--ok); }
     .empty-hint { font-size: 14px; color: var(--muted); margin: 0; }
-    .actions { margin-top: 20px; }
+    .rules { margin: 28px 0 0; }
   </style>
 </head>
 <body>
   <main class="wrap">
     <a class="back" href="index.html">&larr; All tools &amp; games</a>
     <h1>Number Guess</h1>
-    <div class="rules">
-      <p>Guess the secret <strong>4-digit code</strong> made of <strong>unique digits from 0 to 9</strong> (leading zero is allowed). You have <strong>8 tries</strong>.</p>
-      <p>After each guess, you get an <code>xAyB</code> clue: <strong>A</strong> = right digit in the right place, <strong>B</strong> = right digit in the wrong place. For example, <code>1A2B</code> means 1 exact match and 2 misplaced digits.</p>
-      <p>Your guess is submitted automatically as soon as you type 4 digits.</p>
-    </div>
 
     <div class="status">
       <span>Tries left: <strong id="tries-left">8</strong> / 8</span>
       <span id="round-label">Round 1</span>
     </div>
 
-    <form id="guess-form" autocomplete="off">
-      <input id="guess-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000"
-             aria-label="Enter a 4-digit guess" autofocus>
-      <button id="submit-btn" type="submit" hidden>Submit</button>
-    </form>
+    <div class="play-row">
+      <form id="guess-form" autocomplete="off">
+        <input id="guess-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000"
+               aria-label="Enter a 4-digit guess" autofocus>
+        <button id="submit-btn" type="submit" hidden>Submit</button>
+      </form>
+      <button id="restart-btn" type="button">New Game</button>
+    </div>
     <p class="error" id="error" role="alert"></p>
     <p class="result" id="result" role="status"></p>
-
-    <div class="actions">
-      <button class="secondary" id="restart-btn" type="button">New Game</button>
-    </div>
 
     <h2 class="history-title">Guess History</h2>
     <ol id="history"></ol>
     <p class="empty-hint" id="empty-hint">No guesses yet.</p>
+
+    <h2 class="history-title" id="rules-heading">How to Play</h2>
+    <div class="rules" aria-labelledby="rules-heading">
+      <p>Guess the secret <strong>4-digit code</strong> made of <strong>unique digits from 0 to 9</strong> (leading zero is allowed). You have <strong>8 tries</strong>.</p>
+      <p>After each guess, you get an <code>xAyB</code> clue: <strong>A</strong> = right digit in the right place, <strong>B</strong> = right digit in the wrong place. For example, <code>1A2B</code> means 1 exact match and 2 misplaced digits.</p>
+      <p>Your guess is submitted automatically as soon as you type 4 digits.</p>
+    </div>
   </main>
 
   <script>
