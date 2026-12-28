@@ -81,10 +81,9 @@
       margin-bottom: 10px;
     }
     .status strong { color: var(--text); }
-    form { display: flex; gap: 10px; }
+    form { display: block; }
     input {
-      flex: 1;
-      min-width: 0;
+      width: 100%;
       padding: 12px 14px;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -100,15 +99,13 @@
       padding: 12px 20px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      background: var(--accent);
-      color: #ffffff;
+      background: var(--card);
+      color: var(--text);
       font: 600 15px/1.2 inherit;
       font-family: inherit;
       cursor: pointer;
     }
-    button:hover { filter: brightness(1.08); }
-    button.secondary { background: var(--card); color: var(--text); }
-    button:disabled { opacity: .5; cursor: not-allowed; }
+    button:hover { border-color: var(--accent); }
     .error {
       min-height: 22px;
       margin: 8px 0 0;
@@ -168,6 +165,7 @@
     <div class="rules">
       <p>Guess the secret <strong>4-digit code</strong> made of <strong>unique digits from 0 to 9</strong> (leading zero is allowed). You have <strong>8 tries</strong>.</p>
       <p>After each guess, you get an <code>xAyB</code> clue: <strong>A</strong> = right digit in the right place, <strong>B</strong> = right digit in the wrong place. For example, <code>1A2B</code> means 1 exact match and 2 misplaced digits.</p>
+      <p>Your guess is submitted automatically as soon as you type 4 digits.</p>
     </div>
 
     <div class="status">
@@ -178,7 +176,7 @@
     <form id="guess-form" autocomplete="off">
       <input id="guess-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000"
              aria-label="Enter a 4-digit guess" autofocus>
-      <button id="submit-btn" type="submit">Guess</button>
+      <button id="submit-btn" type="submit" hidden>Submit</button>
     </form>
     <p class="error" id="error" role="alert"></p>
     <p class="result" id="result" role="status"></p>
@@ -201,7 +199,6 @@
 
       var form = document.getElementById("guess-form");
       var input = document.getElementById("guess-input");
-      var submitBtn = document.getElementById("submit-btn");
       var restartBtn = document.getElementById("restart-btn");
       var errorEl = document.getElementById("error");
       var resultEl = document.getElementById("result");
@@ -275,7 +272,6 @@
       function endGame(won) {
         finished = true;
         input.disabled = true;
-        submitBtn.disabled = true;
         resultEl.className = "result show " + (won ? "win" : "lose");
         resultEl.textContent = won
           ? "You cracked the code in " + guesses.length + " of " + MAX_TRIES + " tries!"
@@ -291,7 +287,6 @@
         resultEl.className = "result";
         resultEl.textContent = "";
         input.disabled = false;
-        submitBtn.disabled = false;
         input.value = "";
         render();
         input.focus();
@@ -323,6 +318,17 @@
         } else {
           render();
           input.focus();
+        }
+      });
+
+      input.addEventListener("input", function () {
+        errorEl.textContent = "";
+        if (!finished && /^[0-9]{4}$/.test(input.value.trim())) {
+          if (form.requestSubmit) {
+            form.requestSubmit();
+          } else {
+            form.dispatchEvent(new Event("submit", { cancelable: true }));
+          }
         }
       });
 
