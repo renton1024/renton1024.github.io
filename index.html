@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>renton1024 · Tools &amp; Games</title>
+  <title>Kabug.Fun</title>
   <style>
     :root {
       color-scheme: light dark;
       --bg: #f6f8fa;
       --card: #ffffff;
-      --card-hover: #f0f4f9;
       --text: #1f2328;
       --muted: #656d76;
       --border: #d8dee4;
@@ -19,7 +18,6 @@
       :root {
         --bg: #0d1117;
         --card: #161b22;
-        --card-hover: #1c2330;
         --text: #e6edf3;
         --muted: #8b949e;
         --border: #30363d;
@@ -36,73 +34,59 @@
     }
     .wrap {
       width: 100%;
-      max-width: 720px;
+      max-width: 640px;
       margin: 0 auto;
-      padding: 64px 24px 48px;
+      padding: 48px 24px 40px;
     }
-    header { margin-bottom: 40px; }
-    .eyebrow {
-      font-size: 12px;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin: 0 0 8px;
-    }
-    h1 { margin: 0 0 10px; font-size: 34px; letter-spacing: -.03em; }
-    .intro { margin: 0; color: var(--muted); }
+    h1 { margin: 0 0 32px; font-size: 28px; letter-spacing: -.02em; }
     h2 {
-      margin: 36px 0 14px;
-      font-size: 13px;
-      letter-spacing: .1em;
+      margin: 0 0 12px;
+      font-size: 12px;
+      letter-spacing: .08em;
       text-transform: uppercase;
       color: var(--muted);
     }
-    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     .item {
       display: flex;
       align-items: center;
-      gap: 16px;
-      padding: 18px 20px;
+      gap: 14px;
+      padding: 14px 16px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 8px;
       text-decoration: none;
       color: inherit;
-      transition: background .15s, border-color .15s, transform .15s;
     }
-    .item:hover {
-      background: var(--card-hover);
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
+    .item:hover { border-color: var(--accent); }
     .icon {
-      flex: 0 0 44px;
-      height: 44px;
+      flex: 0 0 40px;
+      height: 40px;
       display: grid;
       place-items: center;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--accent);
     }
     .meta { flex: 1; min-width: 0; }
-    .name { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
-    .desc { margin: 0; font-size: 14px; color: var(--muted); }
-    .arrow { color: var(--muted); font-size: 18px; }
+    .name { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+    .desc { margin: 0; font-size: 13px; color: var(--muted); }
+    .arrow { color: var(--muted); font-size: 16px; }
     .empty {
-      padding: 18px 20px;
+      padding: 14px 16px;
       border: 1px dashed var(--border);
-      border-radius: 12px;
+      border-radius: 8px;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
     }
     footer {
-      margin-top: 48px;
-      padding-top: 20px;
+      margin-top: 40px;
+      padding-top: 16px;
       border-top: 1px solid var(--border);
-      font-size: 13px;
+      font-size: 12px;
       color: var(--muted);
     }
     footer a { color: var(--accent); text-decoration: none; }
@@ -111,11 +95,7 @@
 </head>
 <body>
   <main class="wrap">
-    <header>
-      <p class="eyebrow">pb.kabug.fun</p>
-      <h1>Tools &amp; Games</h1>
-      <p class="intro">A small collection of browser-based tools and games. Open one and start playing.</p>
-    </header>
+    <h1>Kabug.Fun</h1>
 
     <section aria-labelledby="games-heading">
       <h2 id="games-heading">Games</h2>
