@@ -157,6 +157,18 @@
     }
     .score.perfect { background: var(--ok-bg); color: var(--ok); }
     .empty-hint { font-size: 14px; color: var(--muted); margin: 0; }
+    .score-form { display: none; gap: 10px; margin-top: 12px; }
+    .score-form.show { display: flex; }
+    .score-form input {
+      flex: 1; min-width: 0; padding: 10px 14px;
+      font-size: 14px; font-weight: 400; font-family: inherit;
+      letter-spacing: normal; text-align: left;
+    }
+    .score-form button { padding: 10px 16px; font-size: 14px; }
+    .score-msg { min-height: 18px; margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+    .rank { font-size: 13px; color: var(--muted); min-width: 36px; }
+    .lb-player { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-tries { font: 600 14px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); }
     .rules { margin: 28px 0 0; }
   </style>
 </head>
@@ -180,10 +192,21 @@
     </div>
     <p class="error" id="error" role="alert"></p>
     <p class="result" id="result" role="status"></p>
+    <form id="score-form" class="score-form" autocomplete="off">
+      <input id="player-input" type="text" maxlength="40" placeholder="Your name"
+             aria-label="Your name for the leaderboard">
+      <button type="submit">Save score</button>
+    </form>
+    <p class="score-msg" id="score-msg"></p>
 
     <h2 class="history-title">Guess History</h2>
     <ol id="history"></ol>
     <p class="empty-hint" id="empty-hint">No guesses yet.</p>
+
+    <h2 class="history-title">Leaderboard</h2>
+    <ol id="leaderboard"></ol>
+    <p class="empty-hint" id="lb-empty">No scores yet.</p>
+    <p class="empty-hint" id="lb-status" style="display:none"></p>
 
     <h2 class="history-title" id="rules-heading">How to Play</h2>
     <div class="rules" aria-labelledby="rules-heading">
@@ -199,16 +222,24 @@
 
       var MAX_TRIES = 8;
       var LENGTH = 4;
+      var qs = new URLSearchParams(window.location.search);
+      var PB_BASE = (qs.get("pb") || "https://boilingglacier.com/pb").replace(/\/+$/, "");
 
       var form = document.getElementById("guess-form");
       var input = document.getElementById("guess-input");
       var restartBtn = document.getElementById("restart-btn");
       var errorEl = document.getElementById("error");
       var resultEl = document.getElementById("result");
+      var scoreForm = document.getElementById("score-form");
+      var playerInput = document.getElementById("player-input");
+      var scoreMsg = document.getElementById("score-msg");
       var triesLeftEl = document.getElementById("tries-left");
       var roundLabelEl = document.getElementById("round-label");
       var historyEl = document.getElementById("history");
       var emptyHintEl = document.getElementById("empty-hint");
+      var leaderboardEl = document.getElementById("leaderboard");
+      var lbEmpty = document.getElementById("lb-empty");
+      var lbStatus = document.getElementById("lb-status");
 
       var secret, guesses, finished;
 
@@ -272,6 +303,65 @@
         });
       }
 
+      function loadLeaderboard() {
+        var url = PB_BASE + "/api/collections/scores/records?filter=" +
+          encodeURIComponent('(game="number-guess"&&won=true)') +
+          "&sort=tries,created&perPage=10&fields=player,tries,created";
+        fetch(url)
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function (data) {
+            var items = data.items || [];
+            leaderboardEl.innerHTML = "";
+            lbEmpty.style.display = items.length ? "none" : "block";
+            lbStatus.style.display = "none";
+            items.forEach(function (item, idx) {
+              var li = document.createElement("li");
+              var rank = document.createElement("span");
+              rank.className = "rank";
+              rank.textContent = "#" + (idx + 1);
+              var name = document.createElement("span");
+              name.className = "lb-player";
+              name.textContent = item.player;
+              var tries = document.createElement("span");
+              tries.className = "lb-tries";
+              tries.textContent = item.tries + (item.tries === 1 ? " try" : " tries");
+              li.appendChild(rank);
+              li.appendChild(name);
+              li.appendChild(tries);
+              leaderboardEl.appendChild(li);
+            });
+          })
+          .catch(function () {
+            lbEmpty.style.display = "none";
+            lbStatus.style.display = "block";
+            lbStatus.textContent = "Leaderboard unavailable right now.";
+          });
+      }
+
+      function submitScore(tries) {
+        var name = playerInput.value.trim();
+        if (!name) {
+          scoreMsg.textContent = "Enter a name to save your score.";
+          return;
+        }
+        scoreMsg.textContent = "Saving...";
+        fetch(PB_BASE + "/api/collections/scores/records", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ game: "number-guess", player: name, tries: tries, won: true })
+        })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function () {
+            try { localStorage.setItem("number_guess_player", name); } catch (err) {}
+            scoreForm.classList.remove("show");
+            scoreMsg.textContent = "Score saved!";
+            loadLeaderboard();
+          })
+          .catch(function () {
+            scoreMsg.textContent = "Could not save score. Please try again.";
+          });
+      }
+
       function endGame(won) {
         finished = true;
         input.disabled = true;
@@ -279,6 +369,14 @@
         resultEl.textContent = won
           ? "You cracked the code in " + guesses.length + " of " + MAX_TRIES + " tries!"
           : "Out of tries. The secret code was " + secret + ".";
+        if (won) {
+          scoreForm.classList.add("show");
+          scoreMsg.textContent = "";
+          try { playerInput.value = localStorage.getItem("number_guess_player") || ""; } catch (err) {}
+          playerInput.focus();
+        } else {
+          scoreForm.classList.remove("show");
+        }
         render();
       }
 
@@ -289,6 +387,8 @@
         errorEl.textContent = "";
         resultEl.className = "result";
         resultEl.textContent = "";
+        scoreForm.classList.remove("show");
+        scoreMsg.textContent = "";
         input.disabled = false;
         input.value = "";
         render();
@@ -335,8 +435,14 @@
         }
       });
 
+      scoreForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        submitScore(guesses.length);
+      });
+
       restartBtn.addEventListener("click", newGame);
       newGame();
+      loadLeaderboard();
     })();
   </script>
 </body>
