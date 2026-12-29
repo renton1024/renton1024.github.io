@@ -32,13 +32,26 @@
       color: var(--text);
       font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     }
+    .topbar {
+      height: 40px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+    .topbar a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .topbar a:hover { color: var(--accent); }
     .wrap {
       width: 100%;
       max-width: 640px;
       margin: 0 auto;
-      padding: 48px 24px 40px;
+      padding: 28px 24px 40px;
     }
-    h1 { margin: 0 0 32px; font-size: 28px; letter-spacing: -.02em; }
     h2 {
       margin: 0 0 12px;
       font-size: 12px;
@@ -94,9 +107,8 @@
   </style>
 </head>
 <body>
+  <header class="topbar"><a href="index.html">Kabug.Fun</a></header>
   <main class="wrap">
-    <h1>Kabug.Fun</h1>
-
     <section aria-labelledby="games-heading">
       <h2 id="games-heading">Games</h2>
       <ul>
