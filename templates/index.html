@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kabug.Fun</title>
+  <script src="/static/kabug-i18n.js"></script>
   <style>
     :root {
       color-scheme: light dark;
@@ -37,6 +38,7 @@
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
+      justify-content: space-between;
       padding: 0 24px;
     }
     .topbar a {
@@ -46,6 +48,14 @@
       font-weight: 600;
     }
     .topbar a:hover { color: var(--accent); }
+    .lang-switch { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .lang-switch button {
+      appearance: none; background: none; border: 0; padding: 2px 0;
+      font: 500 12px/1.4 inherit; color: var(--muted); cursor: pointer;
+    }
+    .lang-switch button:hover { color: var(--accent); }
+    .lang-switch button.active { color: var(--text); font-weight: 700; }
+    .lang-switch span { color: var(--border); }
     .wrap {
       width: 100%;
       max-width: 640px;
@@ -113,13 +123,18 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><a href="index.html">Kabug.Fun</a></header>
+  <header class="topbar">
+    <a href="index.html">Kabug.Fun</a>
+    <div class="lang-switch" role="group" data-i18n-aria="ui.lang">
+      <button type="button" data-lang="en">EN</button><span>/</span><button type="button" data-lang="zh">中文</button>
+    </div>
+  </header>
   <main class="wrap">
-    <div class="tabs" role="tablist" aria-label="Categories">
+    <div class="tabs" role="tablist">
       <button class="tab active" id="tab-games" type="button" role="tab"
-              aria-controls="panel-games" aria-selected="true" data-tab="games">Games</button>
+              aria-controls="panel-games" aria-selected="true" data-tab="games" data-i18n="tab.games">Games</button>
       <button class="tab" id="tab-tools" type="button" role="tab"
-              aria-controls="panel-tools" aria-selected="false" data-tab="tools">Tools</button>
+              aria-controls="panel-tools" aria-selected="false" data-tab="tools" data-i18n="tab.tools">Tools</button>
     </div>
 
     <section class="panel" id="panel-games" role="tabpanel" aria-labelledby="tab-games">
@@ -128,8 +143,8 @@
           <a class="item" href="number-guess.html">
             <span class="icon" aria-hidden="true">1A2B</span>
             <span class="meta">
-              <span class="name">Number Guess</span>
-              <span class="desc">Crack a 4-digit code with unique digits in 8 tries, using A/B clues.</span>
+              <span class="name" data-i18n="index.game.name">Number Guess</span>
+              <span class="desc" data-i18n="index.game.desc">Crack a 4-digit code with unique digits in 8 tries, using A/B clues.</span>
             </span>
             <span class="arrow" aria-hidden="true">&rarr;</span>
           </a>
@@ -143,8 +158,8 @@
           <a class="item" href="ip-viewer.html">
             <span class="icon" aria-hidden="true">IP</span>
             <span class="meta">
-              <span class="name">IP Viewer</span>
-              <span class="desc">See your IP as overseas and Chinese sites see it, plus response latency.</span>
+              <span class="name" data-i18n="index.tool.name">IP Viewer</span>
+              <span class="desc" data-i18n="index.tool.desc">See your IP as overseas and Chinese sites see it, plus response latency.</span>
             </span>
             <span class="arrow" aria-hidden="true">&rarr;</span>
           </a>
@@ -153,11 +168,14 @@
     </section>
 
     <footer>
-      Built with Flask &middot; <a href="https://github.com/renton1024">GitHub</a>
+      <span data-i18n="footer.built">Built with Flask</span> &middot; <a href="https://github.com/renton1024">GitHub</a>
     </footer>
   </main>
   <script>
     (function () {
+      KabugI18n.apply();
+      KabugI18n.bindSwitch();
+
       var tabs = document.querySelectorAll(".tab");
       var panels = { games: document.getElementById("panel-games"), tools: document.getElementById("panel-tools") };
 

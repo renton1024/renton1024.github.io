@@ -7,6 +7,11 @@
   <meta http-equiv="refresh" content="0; url=https://pb.kabug.fun/">
 </head>
 <body>
-  <p>Redirecting to <a href="https://pb.kabug.fun/">Kabug.Fun</a>...</p>
+  <p id="redirect-msg">Redirecting to <a href="https://pb.kabug.fun/">Kabug.Fun</a>...</p>
+  <script>
+    if ((navigator.language || "").toLowerCase().indexOf("zh") === 0) {
+      document.getElementById("redirect-msg").innerHTML = '正在跳转到 <a href="https://pb.kabug.fun/">Kabug.Fun</a>...';
+    }
+  </script>
 </body>
 </html>

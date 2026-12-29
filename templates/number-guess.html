@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kabug.Fun</title>
+  <script src="/static/kabug-i18n.js"></script>
   <style>
     :root {
       color-scheme: light dark;
@@ -47,6 +48,7 @@
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
+      justify-content: space-between;
       padding: 0 24px;
     }
     .topbar a {
@@ -56,6 +58,14 @@
       font-weight: 600;
     }
     .topbar a:hover { color: var(--accent); }
+    .lang-switch { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .lang-switch button {
+      appearance: none; background: none; border: 0; padding: 2px 0;
+      font: 500 12px/1.4 inherit; color: var(--muted); cursor: pointer;
+    }
+    .lang-switch button:hover { color: var(--accent); }
+    .lang-switch button.active { color: var(--text); font-weight: 700; }
+    .lang-switch span { color: var(--border); }
     .wrap { width: 100%; max-width: 540px; margin: 0 auto; padding: 28px 20px 48px; }
     h1 { margin: 0 0 20px; font-size: 22px; letter-spacing: -.02em; }
     .rules {
@@ -110,6 +120,7 @@
       cursor: pointer;
     }
     button:hover { border-color: var(--accent); }
+    .lang-switch button { padding: 2px 0; border: 0; background: none; }
     .error {
       min-height: 22px;
       margin: 8px 0 0;
@@ -174,53 +185,61 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><a href="index.html">Kabug.Fun</a></header>
+  <header class="topbar">
+    <a href="index.html">Kabug.Fun</a>
+    <div class="lang-switch" role="group" data-i18n-aria="ui.lang">
+      <button type="button" data-lang="en">EN</button><span>/</span><button type="button" data-lang="zh">中文</button>
+    </div>
+  </header>
   <main class="wrap">
-    <h1>Number Guess</h1>
+    <h1 data-i18n="game.title">Number Guess</h1>
 
     <div class="status">
-      <span>Tries left: <strong id="tries-left">8</strong> / 8</span>
+      <span><span data-i18n="game.tries_left">Tries left:</span> <strong id="tries-left">8</strong> / 8</span>
       <span id="round-label">Round 1</span>
     </div>
 
     <div class="play-row">
       <form id="guess-form" autocomplete="off">
         <input id="guess-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000"
-               aria-label="Enter a 4-digit guess" autofocus>
-        <button id="submit-btn" type="submit" hidden>Submit</button>
+               data-i18n-aria="game.guess_aria" autofocus>
+        <button id="submit-btn" type="submit" hidden data-i18n="game.submit">Submit</button>
       </form>
-      <button id="restart-btn" type="button">New Game</button>
+      <button id="restart-btn" type="button" data-i18n="game.new_game">New Game</button>
     </div>
     <p class="error" id="error" role="alert"></p>
     <p class="result" id="result" role="status"></p>
     <form id="score-form" class="score-form" autocomplete="off">
       <input id="player-input" type="text" maxlength="40" placeholder="Your name"
-             aria-label="Your name for the leaderboard">
-      <button type="submit">Save score</button>
+             data-i18n-placeholder="game.your_name" data-i18n-aria="game.your_name_aria">
+      <button type="submit" data-i18n="game.save_score">Save score</button>
     </form>
     <p class="score-msg" id="score-msg"></p>
 
-    <h2 class="history-title">Guess History</h2>
+    <h2 class="history-title" data-i18n="game.history">Guess History</h2>
     <ol id="history"></ol>
-    <p class="empty-hint" id="empty-hint">No guesses yet.</p>
+    <p class="empty-hint" id="empty-hint" data-i18n="game.no_guesses">No guesses yet.</p>
 
-    <h2 class="history-title">Leaderboard</h2>
+    <h2 class="history-title" data-i18n="game.leaderboard">Leaderboard</h2>
     <ol id="leaderboard"></ol>
-    <p class="empty-hint" id="lb-empty">No scores yet.</p>
+    <p class="empty-hint" id="lb-empty" data-i18n="game.no_scores">No scores yet.</p>
     <p class="empty-hint" id="lb-status" style="display:none"></p>
 
-    <h2 class="history-title" id="rules-heading">How to Play</h2>
+    <h2 class="history-title" id="rules-heading" data-i18n="game.how_to_play">How to Play</h2>
     <div class="rules" aria-labelledby="rules-heading">
-      <p>Guess the secret <strong>4-digit code</strong> made of <strong>unique digits from 0 to 9</strong> (leading zero is allowed). You have <strong>8 tries</strong>.</p>
-      <p>After each guess, you get an <code>xAyB</code> clue: <strong>A</strong> = right digit in the right place, <strong>B</strong> = right digit in the wrong place. For example, <code>1A2B</code> means 1 exact match and 2 misplaced digits.</p>
-      <p>Your guess is submitted automatically as soon as you type 4 digits.</p>
+      <p data-i18n="game.rules_1" data-i18n-html>Guess the secret <strong>4-digit code</strong> made of <strong>unique digits from 0 to 9</strong> (leading zero is allowed). You have <strong>8 tries</strong>.</p>
+      <p data-i18n="game.rules_2" data-i18n-html>After each guess, you get an <code>xAyB</code> clue: <strong>A</strong> = right digit in the right place, <strong>B</strong> = right digit in the wrong place. For example, <code>1A2B</code> means 1 exact match and 2 misplaced digits.</p>
+      <p data-i18n="game.rules_3">Your guess is submitted automatically as soon as you type 4 digits.</p>
     </div>
   </main>
 
   <script>
     (function () {
       "use strict";
+      KabugI18n.apply();
+      KabugI18n.bindSwitch();
 
+      var t = KabugI18n.t;
       var MAX_TRIES = 8;
       var LENGTH = 4;
       var qs = new URLSearchParams(window.location.search);
@@ -243,6 +262,24 @@
       var lbStatus = document.getElementById("lb-status");
 
       var secret, guesses, finished;
+      var lastWon = null, lastErrorKey = "", lastScoreKey = "", lastScoreVars = null, lbFailed = false;
+
+      function setError(key) {
+        lastErrorKey = key || "";
+        errorEl.textContent = key ? t(key) : "";
+      }
+      function setScoreMsg(key, vars) {
+        lastScoreKey = key || "";
+        lastScoreVars = vars || null;
+        scoreMsg.textContent = key ? t(key, vars) : "";
+      }
+      function setResult(won) {
+        lastWon = won;
+        resultEl.className = "result show " + (won ? "win" : "lose");
+        resultEl.textContent = won
+          ? t("game.win", { n: guesses.length, max: MAX_TRIES })
+          : t("game.lose", { secret: secret });
+      }
 
       function randomInt(max) {
         if (window.crypto && window.crypto.getRandomValues) {
@@ -279,7 +316,7 @@
 
       function render() {
         triesLeftEl.textContent = String(MAX_TRIES - guesses.length);
-        roundLabelEl.textContent = finished ? "Game Over" : "Round " + (guesses.length + 1);
+        roundLabelEl.textContent = finished ? t("game.over") : t("game.round", { n: guesses.length + 1 });
         historyEl.innerHTML = "";
         emptyHintEl.style.display = guesses.length ? "none" : "block";
 
@@ -312,6 +349,7 @@
           .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
           .then(function (data) {
             var items = data.items || [];
+            lbFailed = false;
             leaderboardEl.innerHTML = "";
             lbEmpty.style.display = items.length ? "none" : "block";
             lbStatus.style.display = "none";
@@ -325,7 +363,7 @@
               name.textContent = item.player;
               var tries = document.createElement("span");
               tries.className = "lb-tries";
-              tries.textContent = item.tries + (item.tries === 1 ? " try" : " tries");
+              tries.textContent = t(item.tries === 1 ? "game.try_one" : "game.try_many", { n: item.tries });
               li.appendChild(rank);
               li.appendChild(name);
               li.appendChild(tries);
@@ -333,19 +371,20 @@
             });
           })
           .catch(function () {
+            lbFailed = true;
             lbEmpty.style.display = "none";
             lbStatus.style.display = "block";
-            lbStatus.textContent = "Leaderboard unavailable right now.";
+            lbStatus.textContent = t("game.lb_unavailable");
           });
       }
 
       function submitScore(tries) {
         var name = playerInput.value.trim();
         if (!name) {
-          scoreMsg.textContent = "Enter a name to save your score.";
+          setScoreMsg("game.name_required");
           return;
         }
-        scoreMsg.textContent = "Saving...";
+        setScoreMsg("game.saving");
         fetch(PB_BASE + "/api/collections/scores/records", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -355,24 +394,21 @@
           .then(function () {
             try { localStorage.setItem("number_guess_player", name); } catch (err) {}
             scoreForm.classList.remove("show");
-            scoreMsg.textContent = "Score saved!";
+            setScoreMsg("game.saved");
             loadLeaderboard();
           })
           .catch(function () {
-            scoreMsg.textContent = "Could not save score. Please try again.";
+            setScoreMsg("game.save_failed");
           });
       }
 
       function endGame(won) {
         finished = true;
         input.disabled = true;
-        resultEl.className = "result show " + (won ? "win" : "lose");
-        resultEl.textContent = won
-          ? "You cracked the code in " + guesses.length + " of " + MAX_TRIES + " tries!"
-          : "Out of tries. The secret code was " + secret + ".";
+        setResult(won);
         if (won) {
           scoreForm.classList.add("show");
-          scoreMsg.textContent = "";
+          setScoreMsg("");
           try { playerInput.value = localStorage.getItem("number_guess_player") || ""; } catch (err) {}
           playerInput.focus();
         } else {
@@ -385,11 +421,12 @@
         secret = makeSecret();
         guesses = [];
         finished = false;
-        errorEl.textContent = "";
+        lastWon = null;
+        setError("");
         resultEl.className = "result";
         resultEl.textContent = "";
         scoreForm.classList.remove("show");
-        scoreMsg.textContent = "";
+        setScoreMsg("");
         input.disabled = false;
         input.value = "";
         render();
@@ -402,15 +439,15 @@
 
         var value = input.value.trim();
         if (!/^[0-9]{4}$/.test(value)) {
-          errorEl.textContent = "Enter exactly 4 digits (0-9).";
+          setError("game.err_digits");
           return;
         }
         if (new Set(value).size !== LENGTH) {
-          errorEl.textContent = "Digits must not repeat.";
+          setError("game.err_repeat");
           return;
         }
 
-        errorEl.textContent = "";
+        setError("");
         var clue = score(value, secret);
         guesses.push({ guess: value, score: clue });
         input.value = "";
@@ -426,7 +463,7 @@
       });
 
       input.addEventListener("input", function () {
-        errorEl.textContent = "";
+        setError("");
         if (!finished && /^[0-9]{4}$/.test(input.value.trim())) {
           if (form.requestSubmit) {
             form.requestSubmit();
@@ -442,6 +479,15 @@
       });
 
       restartBtn.addEventListener("click", newGame);
+      document.addEventListener("kabug:langchange", function () {
+        render();
+        if (lastWon !== null) setResult(lastWon);
+        setError(lastErrorKey);
+        setScoreMsg(lastScoreKey, lastScoreVars);
+        if (lbFailed) lbStatus.textContent = t("game.lb_unavailable");
+        loadLeaderboard();
+      });
+
       newGame();
       loadLeaderboard();
     })();
