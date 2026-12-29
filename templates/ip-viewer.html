@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kabug.Fun</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #656d76;
+      --border: #d8dee4;
+      --accent: #0969da;
+      --good: #1a7f37;
+      --bad: #cf222e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --card: #161b22;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --border: #30363d;
+        --accent: #58a6ff;
+        --good: #3fb950;
+        --bad: #f85149;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+    .topbar {
+      height: 40px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+    .topbar a { color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .topbar a:hover { color: var(--accent); }
+    .wrap { width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 24px 48px; }
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
+    h1 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+    .sub { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
+    button {
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--text);
+      font: 500 13px/1.4 inherit;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .ip {
+      font: 600 22px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: -.01em;
+      word-break: break-all;
+    }
+    .geo { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .rows { margin: 14px 0 0; border-top: 1px solid var(--border); }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .k { color: var(--muted); }
+    .v { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .v.good { color: var(--good); }
+    .v.bad { color: var(--bad); }
+    .src { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .note {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .note p { margin: 0 0 6px; }
+    .note a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar"><a href="index.html">Kabug.Fun</a></header>
+  <main class="wrap">
+    <div class="head">
+      <h1>IP Viewer</h1>
+      <button id="refresh" type="button">Refresh</button>
+    </div>
+    <p class="sub">Check your public IP from different network perspectives and measure response latency.</p>
+
+    <section class="card" aria-labelledby="h-this">
+      <h2 id="h-this">This Site (pb.kabug.fun)</h2>
+      <div class="ip" id="local-ip">Measuring...</div>
+      <div class="geo" id="local-geo"></div>
+      <div class="rows">
+        <div class="row"><span class="k">Browser</span><span class="v" id="local-ua"></span></div>
+        <div class="row"><span class="k">Language / Timezone</span><span class="v" id="local-locale"></span></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-overseas">
+      <h2 id="h-overseas">Overseas View (Google, YouTube, ...)</h2>
+      <div class="ip" id="overseas-ip">Measuring...</div>
+      <div class="geo" id="overseas-geo"></div>
+      <div class="rows">
+        <div class="row"><span class="k">Google</span><span class="v" id="ping-google">Measuring...</span></div>
+        <div class="row"><span class="k">YouTube</span><span class="v" id="ping-youtube">Measuring...</span></div>
+      </div>
+      <div class="src" id="overseas-src"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-china">
+      <h2 id="h-china">China View (Baidu, ...)</h2>
+      <div class="ip" id="china-ip">Measuring...</div>
+      <div class="geo" id="china-geo"></div>
+      <div class="rows">
+        <div class="row"><span class="k">Baidu</span><span class="v" id="ping-baidu">Measuring...</span></div>
+      </div>
+      <div class="src" id="china-src"></div>
+    </section>
+
+    <div class="note">
+      <p>Google and YouTube do not expose a public IP echo API, so the overseas IP is measured through overseas echo services (Cloudflare / ipwho.is) on the same international route. The China IP is measured through a domestic echo service.</p>
+      <p>Latency is the HTTP round-trip time measured by your browser (browsers cannot send ICMP ping). Different IPs on each side appear only when domestic and overseas traffic take different exits, such as with a proxy or split routing.</p>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var TIMEOUT = 7000;
+
+      function fetchText(url, timeout) {
+        var ctrl = new AbortController();
+        var timer = setTimeout(function () { ctrl.abort(); }, timeout || TIMEOUT);
+        return fetch(url, { cache: "no-store", signal: ctrl.signal })
+          .then(function (r) {
+            clearTimeout(timer);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.text();
+          })
+          .catch(function (e) { clearTimeout(timer); throw e; });
+      }
+
+      function pingUrl(url, timeout) {
+        return new Promise(function (resolve) {
+          var ctrl = new AbortController();
+          var t0 = performance.now();
+          var timer = setTimeout(function () { ctrl.abort(); resolve(null); }, timeout || TIMEOUT);
+          fetch(url, { mode: "no-cors", cache: "no-store", signal: ctrl.signal })
+            .then(function () { clearTimeout(timer); resolve(Math.round(performance.now() - t0)); })
+            .catch(function () { clearTimeout(timer); resolve(null); });
+        });
+      }
+
+      function showPing(id, ms) {
+        var el = $(id);
+        if (ms === null || ms === undefined) {
+          el.textContent = "Unreachable";
+          el.className = "v bad";
+        } else {
+          el.textContent = ms + " ms";
+          el.className = "v good";
+        }
+      }
+
+      function lookupGeo(ip) {
+        if (!ip) return Promise.resolve(null);
+        return fetchText("https://ipwho.is/" + encodeURIComponent(ip), 5000)
+          .then(function (t) {
+            var d = JSON.parse(t);
+            if (!d.success) return null;
+            var parts = [d.country, d.region, d.city].filter(Boolean);
+            var conn = d.connection || {};
+            var org = [conn.isp, conn.asn].filter(Boolean).join(" / ");
+            return { place: parts.join(", "), org: org };
+          })
+          .catch(function () { return null; });
+      }
+
+      function geoText(geo) {
+        return geo ? [geo.place, geo.org].filter(Boolean).join(" · ") : "";
+      }
+
+      function loadLocal() {
+        return fetchText("/ip-info", 5000)
+          .then(function (t) {
+            var d = JSON.parse(t);
+            $("local-ip").textContent = d.ip || "Unavailable";
+            $("local-ua").textContent = d.user_agent || "Unknown";
+            $("local-locale").textContent = [
+              (navigator.language || ""),
+              Intl.DateTimeFormat().resolvedOptions().timeZone || ""
+            ].filter(Boolean).join(" / ") || "Unknown";
+            return lookupGeo(d.ip);
+          })
+          .then(function (geo) {
+            $("local-geo").textContent = geoText(geo);
+          })
+          .catch(function () {
+            $("local-ip").textContent = "Unavailable";
+          });
+      }
+
+      function loadOverseas() {
+        return Promise.allSettled([
+          fetchText("https://www.cloudflare.com/cdn-cgi/trace"),
+          fetchText("https://ipwho.is/"),
+          fetchText("https://icanhazip.com/")
+        ]).then(function (results) {
+          var cf = results[0].status === "fulfilled" ? results[0].value : "";
+          var ipwho = null;
+          if (results[1].status === "fulfilled") {
+            try { ipwho = JSON.parse(results[1].value); } catch (e) { ipwho = null; }
+          }
+          var plain = results[2].status === "fulfilled" ? results[2].value.trim() : "";
+          var cfParams = {};
+          cf.split("\n").forEach(function (line) {
+            var i = line.indexOf("=");
+            if (i > 0) cfParams[line.slice(0, i)] = line.slice(i + 1).trim();
+          });
+          var ip = cfParams.ip || (ipwho && ipwho.ip) || plain || "Unavailable";
+          $("overseas-ip").textContent = ip;
+          var sources = [];
+          if (cfParams.ip) sources.push("Cloudflare (" + (cfParams.colo || "edge") + ")");
+          if (ipwho && ipwho.ip) sources.push("ipwho.is");
+          if (plain) sources.push("icanhazip.com");
+          $("overseas-src").textContent = sources.length ? "Echo sources: " + sources.join(", ") : "Echo sources: unavailable";
+
+          if (ipwho && ipwho.success && (!cfParams.ip || ipwho.ip === cfParams.ip)) {
+            var parts = [ipwho.country, ipwho.region, ipwho.city].filter(Boolean);
+            var conn = ipwho.connection || {};
+            $("overseas-geo").textContent = [parts.join(", "), [conn.isp, conn.asn].filter(Boolean).join(" / ")].filter(Boolean).join(" · ");
+          } else {
+            return lookupGeo(ip).then(function (geo) { $("overseas-geo").textContent = geoText(geo); });
+          }
+        }).catch(function () {
+          $("overseas-ip").textContent = "Unavailable";
+        });
+      }
+
+      function loadChina() {
+        return fetchText("https://v2.xxapi.cn/api/ip")
+          .then(function (t) {
+            var d = JSON.parse(t);
+            var data = (d && d.data) || {};
+            $("china-ip").textContent = data.ip || "Unavailable";
+            $("china-geo").textContent = [data.address, data.isp].filter(Boolean).join(" · ") || "";
+            $("china-src").textContent = "Echo source: v2.xxapi.cn";
+          })
+          .catch(function () {
+            $("china-ip").textContent = "Unavailable";
+            $("china-src").textContent = "Echo source: unavailable";
+          });
+      }
+
+      function run() {
+        ["local-ip", "overseas-ip", "china-ip"].forEach(function (id) { $(id).textContent = "Measuring..."; });
+        ["local-geo", "overseas-geo", "china-geo", "overseas-src", "china-src"].forEach(function (id) { $(id).textContent = ""; });
+        ["ping-google", "ping-youtube", "ping-baidu"].forEach(function (id) { $(id).textContent = "Measuring..."; $(id).className = "v"; });
+
+        loadLocal();
+        loadOverseas();
+        loadChina();
+
+        pingUrl("https://www.google.com/generate_204").then(function (ms) { showPing("ping-google", ms); });
+        pingUrl("https://www.youtube.com/favicon.ico").then(function (ms) { showPing("ping-youtube", ms); });
+        pingUrl("https://www.baidu.com/favicon.ico").then(function (ms) { showPing("ping-baidu", ms); });
+      }
+
+      $("refresh").addEventListener("click", run);
+      run();
+    })();
+  </script>
+</body>
+</html>
