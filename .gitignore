@@ -1,0 +1,9 @@
+# Local secrets - never commit
+PocketBase.env
+.env
+.env.*
+!.env.example
+
+# Local workspace data
+.workbuddy/
+pb_data/
